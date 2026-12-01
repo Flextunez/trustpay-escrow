@@ -26,6 +26,7 @@ export interface Milestone {
   deliverable_url?: string;
   deliverable_notes?: string;
   deliverable_type?: string;
+  tx_hash?: string;
   revision_count?: number;
 }
 
@@ -81,6 +82,26 @@ export interface RetainerConfig {
   token?: string;
   status?: 'active' | 'completed' | 'terminated';
   completedCycles?: number;
+}
+
+export type ReputationTier = 'Gold' | 'Silver' | 'Bronze' | 'Verified Newcomer';
+
+export interface ReputationStats {
+  address: string;
+  total_escrows: number;
+  completed_escrows: number;
+  disputed_escrows: number;
+  completion_rate: number; // e.g. 95 (percentage 0-100)
+  dispute_rate: number; // dispute frequency percentage 0-100
+  dispute_free_ratio: number; // dispute-free percentage 0-100
+  avg_approval_time_hours: number; // average approval/turnaround time in hours
+  avg_turnaround_days?: number; // average turnaround time in days
+  total_volume_usdc: number; // total volume settled in USDC
+  tier: ReputationTier;
+  has_high_dispute_warning: boolean; // true if dispute_rate > 20%
+  historical_transactions_url?: string; // on-chain explorer link (Stellar Expert)
+  contract_interactions_count?: number;
+  last_settlement_at?: string;
 }
 
 export interface Applicant {
@@ -188,6 +209,31 @@ export interface StarredFreelancer {
   lastProjectTitle?: string;
 }
 
+/** One payout tranche in a DAO escrow proposal. */
+export interface DaoProposalMilestone {
+  title: string;
+  amount: number;
+  due_date?: string;
+}
+
+/** Escrow terms plus governance settings used to generate a DAO proposal. */
+export interface DaoProposalInput {
+  proposalTitle: string;
+  projectTitle: string;
+  description: string;
+  category?: string;
+  token: string;
+  tokenAddress: string;
+  /** DAO treasury account that funds and authorises the escrow (the contract's `client`). */
+  treasuryAddress: string;
+  freelancerAddress?: string;
+  arbiterAddress?: string;
+  milestones: DaoProposalMilestone[];
+  yieldEnabled: boolean;
+  deadline?: string;
+  votingPeriodDays: number;
+}
+
 /** Assets with a Blend lending pool backing escrow yield (#118). */
 export type BlendPoolAsset = 'USDC' | 'XLM';
 
@@ -219,29 +265,4 @@ export interface BlendYieldSummary {
   clientShare: number;
   /** Interest retained by the platform under the yield split. */
   platformShare: number;
-}
-
-/** One payout tranche in a DAO escrow proposal. */
-export interface DaoProposalMilestone {
-  title: string;
-  amount: number;
-  due_date?: string;
-}
-
-/** Escrow terms plus governance settings used to generate a DAO proposal. */
-export interface DaoProposalInput {
-  proposalTitle: string;
-  projectTitle: string;
-  description: string;
-  category?: string;
-  token: string;
-  tokenAddress: string;
-  /** DAO treasury account that funds and authorises the escrow (the contract's `client`). */
-  treasuryAddress: string;
-  freelancerAddress?: string;
-  arbiterAddress?: string;
-  milestones: DaoProposalMilestone[];
-  yieldEnabled: boolean;
-  deadline?: string;
-  votingPeriodDays: number;
 }

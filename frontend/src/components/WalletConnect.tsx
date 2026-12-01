@@ -452,7 +452,9 @@ export default function WalletConnect() {
                   '🪐'
                 )}
               </div>
-              <div className="text-xs font-bold text-white group-hover:text-blue-400">Freighter</div>
+              <div className="text-xs font-bold text-white group-hover:text-blue-400">
+                {isConnecting ? 'Waiting for Wallet...' : 'Connect Freighter Wallet →'}
+              </div>
               <div className="text-[10px] text-[#a1a1aa]">Browser extension</div>
             </button>
 
@@ -469,12 +471,12 @@ export default function WalletConnect() {
 
             <button
               type="button"
-              onClick={() => handleConnectAdapter(getWalletAdapter('xbull'))}
+              onClick={() => setShowXBullModal(true)}
               disabled={isConnecting}
               className="p-3 bg-[#232326] hover:bg-[#2a2a30] border border-[#333338] hover:border-amber-500/50 rounded-xl text-left transition-all cursor-pointer group"
             >
               <div className="text-lg mb-1">🐂</div>
-              <div className="text-xs font-bold text-white group-hover:text-amber-400">xBull</div>
+              <div className="text-xs font-bold text-white group-hover:text-amber-400">xBull Wallet</div>
               <div className="text-[10px] text-[#a1a1aa]">Extension & Web</div>
             </button>
 
@@ -499,6 +501,57 @@ export default function WalletConnect() {
       />
 
       {mounted && emailModalContent && createPortal(emailModalContent, document.body)}
+
+      {/* xBull Wallet Modal Portal */}
+      {mounted &&
+        showXBullModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+            <div
+              ref={xBullDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="xBull Wallet Options"
+              tabIndex={-1}
+              className="bg-[#18181b] border border-[#3f3f46] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl focus:outline-none"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-white">xBull Wallet Options</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowXBullModal(false)}
+                  aria-label="Close xBull options"
+                  className="text-[#a1a1aa] hover:text-white px-2 py-1"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="text-xs text-[#a1a1aa]">
+                Connect with the xBull browser extension or open the web wallet.
+              </p>
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowXBullModal(false);
+                    void handleConnectAdapter(getWalletAdapter('xbull'));
+                  }}
+                  className="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                >
+                  Connect xBull Extension
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowXBullModal(false)}
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#27272a] hover:bg-[#3f3f46] text-white text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
